@@ -1,0 +1,228 @@
+/**
+ * Okvirne slicer procene iz STL geometrije (mm, mm³).
+ * FDM: 10% rectilinear + zid. Smola: zapremina + faktor za supporte.
+ */
+
+import { Box3, BufferGeometry, Vector3 } from "three";
+
+export const SLICER_INFILL_RECTILINEAR = 0.1;
+export const SLICER_WALL_THICKNESS_MM = 0.9;
+export const PLA_DENSITY_G_PER_CM3 = 1.24;
+const PLA_DENSITY_G_PER_MM3 = PLA_DENSITY_G_PER_CM3 / 1000;
+
+/** Support strukture uvek uključeni u procenu ml smole. */
+export const RESIN_SUPPORT_VOLUME_FACTOR = 1.38;
+
+export type SolidVolumeResult = {
+  solidMm3: number;
+  approximate: boolean;
+  note?: string;
+};
+
+export type SlicerEstimate = {
+  grams: number;
+  volumeSolidMm3: number;
+  shellVolumeMm3: number;
+  infillVolumeMm3: number;
+  surfaceAreaMm2: number;
+  approximate: boolean;
+  note?: string;
+};
+
+export type ResinGeometryKind =
+  | "thin_shell"
+  | "solid_bulk"
+  | "typical"
+  | "unknown";
+
+export type ResinMlEstimate = {
+  ml: number;
+  /** Zapremina zatvorenog mesha u ml, bez faktora za supporte. */
+  geometryMl: number;
+  solidMm3: number;
+  approximate: boolean;
+  note?: string;
+  /** Heuristika: tanki omotač vs pun volumen (za upozorenja u UI). */
+  geometryKind: ResinGeometryKind;
+  /** Upozorenje kada heuristika ukazuje na moguću grešku u odnosu na realan slicer. */
+  geometryWarning?: string;
+};
+
+function triArea(a: Vector3, b: Vector3, c: Vector3): number {
+  return b.clone().sub(a).cross(c.clone().sub(a)).length() * 0.5;
+}
+
+function signedVolumeOfTriangle(a: Vector3, b: Vector3, c: Vector3): number {
+  return a.dot(b.clone().cross(c)) / 6;
+}
+
+export function computeSignedMeshVolumeMm3(geometry: BufferGeometry): number {
+  const pos = geometry.attributes.position;
+  if (!pos) return 0;
+  const idx = geometry.index;
+  const a = new Vector3();
+  const b = new Vector3();
+  const c = new Vector3();
+  let vol = 0;
+  if (idx) {
+    for (let i = 0; i < idx.count; i += 3) {
+      a.fromBufferAttribute(pos, idx.getX(i));
+      b.fromBufferAttribute(pos, idx.getX(i + 1));
+      c.fromBufferAttribute(pos, idx.getX(i + 2));
+      vol += signedVolumeOfTriangle(a, b, c);
+    }
+  } else {
+    for (let i = 0; i < pos.count; i += 3) {
+      a.fromBufferAttribute(pos, i);
+      b.fromBufferAttribute(pos, i + 1);
+      c.fromBufferAttribute(pos, i + 2);
+      vol += signedVolumeOfTriangle(a, b, c);
+    }
+  }
+  return vol;
+}
+
+export function computeSurfaceAreaMm2(geometry: BufferGeometry): number {
+  const pos = geometry.attributes.position;
+  if (!pos) return 0;
+  const idx = geometry.index;
+  const a = new Vector3();
+  const b = new Vector3();
+  const c = new Vector3();
+  let area = 0;
+  if (idx) {
+    for (let i = 0; i < idx.count; i += 3) {
+      a.fromBufferAttribute(pos, idx.getX(i));
+      b.fromBufferAttribute(pos, idx.getX(i + 1));
+      c.fromBufferAttribute(pos, idx.getX(i + 2));
+      area += triArea(a, b, c);
+    }
+  } else {
+    for (let i = 0; i < pos.count; i += 3) {
+      a.fromBufferAttribute(pos, i);
+      b.fromBufferAttribute(pos, i + 1);
+      c.fromBufferAttribute(pos, i + 2);
+      area += triArea(a, b, c);
+    }
+  }
+  return area;
+}
+
+const RESIN_THIN_EQUIV_MM = 0.65;
+const RESIN_THICK_EQUIV_MM = 4.25;
+
+/**
+ * Približna „srednja debljina“ mm = V/A: mala vrednost ≈ tanki omotač / tanki zid,
+ * velika ≈ pun (čvrst) volumen u STL-u — realan slicer sa hollowing-om često daje manje ml.
+ */
+export function classifyResinMeshGeometry(params: {
+  solidMm3: number;
+  surfaceAreaMm2: number;
+  bboxVolMm3: number;
+  approximate: boolean;
+}): { kind: ResinGeometryKind; warning?: string } {
+  const { solidMm3, surfaceAreaMm2, bboxVolMm3, approximate } = params;
+  if (approximate || surfaceAreaMm2 < 1e-6) {
+    return { kind: "unknown" };
+  }
+  const meanThicknessMm = solidMm3 / surfaceAreaMm2;
+  const fillRatio = bboxVolMm3 > 0 ? solidMm3 / bboxVolMm3 : 0;
+
+  if (meanThicknessMm < RESIN_THIN_EQUIV_MM) {
+    return {
+      kind: "thin_shell",
+      warning:
+        "Model deluje kao tanki omotač ili tanki zid u odnosu na površinu (ili otvoren / nepotpun mesh). Naša procena koristi zapreminu zatvorenog mesha — slicer sa hollowing-om ili ispravnim shell-om često daje drugačiji broj ml.",
+    };
+  }
+  if (
+    meanThicknessMm > RESIN_THICK_EQUIV_MM ||
+    (fillRatio > 0.28 && meanThicknessMm > 2.8)
+  ) {
+    return {
+      kind: "solid_bulk",
+      warning:
+        "Mesh deluje kao veliki pun (čvrst) volumen. Tvoj slicer često prikazuje manje smole zbog hollowing-a, rupe za cure i drugačijeg obima/supporta. Ovde je: zapremina mesha + okvirno 38% na support strukture — zato broj može biti veći od prikaza u slicer-u.",
+    };
+  }
+  return { kind: "typical" };
+}
+
+/** Zatvorena „čvrsta“ zapremina (mm³) ili gruba procena iz bbox-a. */
+export function resolveSolidVolumeMm3(
+  geometry: BufferGeometry,
+): SolidVolumeResult {
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox ?? new Box3();
+  const size = new Vector3();
+  box.getSize(size);
+  const bboxVol = Math.max(size.x * size.y * size.z, 1e-9);
+
+  const volSigned = computeSignedMeshVolumeMm3(geometry);
+  const volAbs = Math.abs(volSigned);
+  const volRatio = volAbs / bboxVol;
+
+  if (volAbs < 1e-3 || volRatio < 0.002) {
+    return {
+      solidMm3: bboxVol * 0.12,
+      approximate: true,
+      note:
+        "Geometrija verovatno nije zatvorena — koristi se gruba procena iz bounding box-a.",
+    };
+  }
+  return { solidMm3: volAbs, approximate: false };
+}
+
+export function estimatePlaSlicerGrams(geometry: BufferGeometry): SlicerEstimate {
+  const { solidMm3, approximate, note } = resolveSolidVolumeMm3(geometry);
+  const surfaceArea = computeSurfaceAreaMm2(geometry);
+
+  const shellByWall = surfaceArea * SLICER_WALL_THICKNESS_MM;
+  const shellVol = Math.min(shellByWall, solidMm3 * 0.45);
+  const inner = Math.max(0, solidMm3 - shellVol);
+  const infillVol = SLICER_INFILL_RECTILINEAR * inner;
+  const totalMm3 = shellVol + infillVol;
+  const grams = totalMm3 * PLA_DENSITY_G_PER_MM3;
+
+  return {
+    grams: Math.max(0, grams),
+    volumeSolidMm3: solidMm3,
+    shellVolumeMm3: shellVol,
+    infillVolumeMm3: infillVol,
+    surfaceAreaMm2: surfaceArea,
+    approximate,
+    note,
+  };
+}
+
+/** ml smole (supporti uključeni preko faktora na čvrstoj zapremini). */
+export function estimateResinMlWithSupports(
+  geometry: BufferGeometry,
+): ResinMlEstimate {
+  const { solidMm3, approximate, note } = resolveSolidVolumeMm3(geometry);
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox ?? new Box3();
+  const size = new Vector3();
+  box.getSize(size);
+  const bboxVolMm3 = Math.max(size.x * size.y * size.z, 1e-9);
+
+  const surfaceAreaMm2 = computeSurfaceAreaMm2(geometry);
+  const { kind, warning } = classifyResinMeshGeometry({
+    solidMm3,
+    surfaceAreaMm2,
+    bboxVolMm3,
+    approximate,
+  });
+
+  const geometryMl = solidMm3 / 1000;
+  const ml = (solidMm3 * RESIN_SUPPORT_VOLUME_FACTOR) / 1000;
+  return {
+    ml: Math.max(0, ml),
+    geometryMl: Math.max(0, geometryMl),
+    solidMm3,
+    approximate,
+    note,
+    geometryKind: kind,
+    geometryWarning: warning,
+  };
+}
