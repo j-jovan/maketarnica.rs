@@ -4,7 +4,7 @@ export const CONTACT = {
   phoneDisplay: "+381 64 584 7802",
   phoneE164: "+381645847802",
   whatsapp: "381645847802",
-  instagram: "maktarnica.rs",
+  instagram: "maketarnica.rs",
   pib: "100318567",
 } as const;
 
