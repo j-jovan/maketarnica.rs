@@ -20,7 +20,7 @@ import {
 
 type Props = {
   quantity: number;
-  onResinUpdate: (payload: { ml: number | null }) => void;
+  onResinUpdate: (payload: { ml: number | null; fileName: string | null }) => void;
 };
 
 export function ResinSlicerCard({ quantity, onResinUpdate }: Props) {
@@ -33,8 +33,8 @@ export function ResinSlicerCard({ quantity, onResinUpdate }: Props) {
   const [ml, setMl] = useState<number | null>(null);
 
   useEffect(() => {
-    onResinUpdate({ ml });
-  }, [ml, onResinUpdate]);
+    onResinUpdate({ ml, fileName });
+  }, [ml, fileName, onResinUpdate]);
 
   const processFile = useCallback(async (file: File) => {
     if (!file.name.toLowerCase().endsWith(".stl")) {

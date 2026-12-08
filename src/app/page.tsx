@@ -62,7 +62,7 @@ export default function Home() {
           aria-hidden
         />
         <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:gap-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="order-2 space-y-8 lg:order-1">
+          <div className="space-y-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary">
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_0_3px_oklch(0.82_0.1_72/0.35)]" />
               Beograd · FDM i SLA štampa za arhitekturu
@@ -103,25 +103,25 @@ export default function Home() {
             <dl className="grid max-w-lg grid-cols-3 gap-4 border-t border-border/80 pt-8 text-center sm:text-left">
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  FDM / SLA
+                  Izrada
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-foreground">oba</dd>
+                <dd className="mt-1 text-lg font-bold text-foreground">1 do 2 dana</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Materijali
+                  Hitno
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-primary">TPU+</dd>
+                <dd className="mt-1 text-lg font-bold text-primary">isti dan</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Boja
+                  Preuzimanje
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-foreground">da</dd>
+                <dd className="mt-1 text-lg font-bold text-foreground">3 lokacije</dd>
               </div>
             </dl>
           </div>
-          <div className="order-1 lg:order-2">
+          <div>
             <HomeHeroCanvas />
           </div>
         </div>

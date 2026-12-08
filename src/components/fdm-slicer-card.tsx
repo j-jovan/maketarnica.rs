@@ -31,7 +31,7 @@ import {
   type SlicerEstimate,
 } from "@/lib/stl-slicer-estimate";
 
-const CATEGORY_LABELS: Record<FdmMaterialCategory, string> = {
+export const CATEGORY_LABELS: Record<FdmMaterialCategory, string> = {
   pla_petg: "PLA / PETG",
   tpu: "TPU / fleksibilni materijali",
   abs_asa: "ABS / ASA",
@@ -44,6 +44,7 @@ type Props = {
   onFdmUpdate: (payload: {
     grams: number | null;
     category: FdmMaterialCategory;
+    fileName: string | null;
   }) => void;
 };
 
@@ -58,8 +59,8 @@ export function FdmSlicerCard({ quantity, onFdmUpdate }: Props) {
   const [grams, setGrams] = useState<number | null>(null);
 
   useEffect(() => {
-    onFdmUpdate({ grams, category });
-  }, [grams, category, onFdmUpdate]);
+    onFdmUpdate({ grams, category, fileName });
+  }, [grams, category, fileName, onFdmUpdate]);
 
   const processFile = useCallback(async (file: File) => {
     if (!file.name.toLowerCase().endsWith(".stl")) {

@@ -6,8 +6,8 @@ import dynamic from "next/dynamic";
 function HeroFallback() {
   return (
     <div className="relative flex h-[min(52vh,440px)] w-full items-center justify-center rounded-2xl border border-dashed border-primary/30 bg-gradient-to-br from-muted/40 to-primary/10 p-6 text-center text-sm leading-relaxed text-muted-foreground">
-      3D prikaz se nije mogao učitati u ovom pregledaču (npr. WebGL). Ostatak sajta radi
-      normalno — kalkulator i navigacija su dostupni.
+      3D prikaz se nije mogao učitati u ovom pregledaču (npr. WebGL). Kalkulator i ostale
+      stranice rade normalno.
     </div>
   );
 }

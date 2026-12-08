@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Šta štampamo | Maketarnica.rs",
+  title: "Šta štampamo",
   description:
     "Primeri arhitektonskih maketa koje studenti mogu da pripreme za FDM i SLA/resin 3D štampu.",
 };

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, Mail, MapPin } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { CONTACT, mailtoHref, telHref, viberHref, whatsappHref } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Kontakt | Maketarnica.rs",
+  title: "Kontakt",
   description:
     "Kontakt za procenu, rokove i preuzimanje arhitektonskih maketa u Beogradu.",
 };
@@ -52,17 +53,31 @@ export default function KontaktPage() {
           Najbrže krećemo kada pošaljete STL, željenu razmeru, rok predaje i
           informaciju da li je maketa za radnu proveru ili finalnu prezentaciju.
           Preuzimanje je moguće na tri lokacije uz dogovor, a po potrebi šaljemo
-          i taksijem ili Glovom.
+          i taksijem ili Glovom. Minimalne porudžbine nema, pišite i za jedan
+          mali deo.
         </p>
-        <Link
-          href="/kalkulator"
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "rounded-full px-8 shadow-md shadow-primary/20",
-          )}
-        >
-          Prvo izračunaj okvirnu cenu
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={whatsappHref("Zdravo, imam pitanje za maketu.")}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "rounded-full px-8 shadow-md shadow-primary/20",
+            )}
+          >
+            Piši na WhatsApp
+          </a>
+          <Link
+            href="/kalkulator"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "rounded-full border-primary/25 px-8",
+            )}
+          >
+            Prvo izračunaj okvirnu cenu
+          </Link>
+        </div>
       </div>
       <div className="grid gap-6 md:grid-cols-3">
         <div className="flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
@@ -73,22 +88,47 @@ export default function KontaktPage() {
             <h2 className="font-semibold text-foreground">Lokacije</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Vidikovac (Kneza Višeslava 88), Medaković 2 (Radovana Simića
-              Cige kod Maxija) i centar grada (Studentski trg). Sve uz dogovor.
+              Cige kod Maxija) i centar grada (Studentski trg). Termin
+              dogovaramo porukom, praktično u bilo koje doba.
             </p>
           </div>
         </div>
         <div className="flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/25 text-accent-foreground">
-            <Mail className="size-5" strokeWidth={1.75} />
+            <MessageCircle className="size-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h2 className="font-semibold text-foreground">E-pošta</h2>
+            <h2 className="font-semibold text-foreground">Poruka ili mejl</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               <a
-                href="mailto:hello@maketarnica.com"
+                href={telHref}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
-                hello@maketarnica.com
+                {CONTACT.phoneDisplay}
+              </a>{" "}
+              (
+              <a
+                href={whatsappHref()}
+                target="_blank"
+                rel="noreferrer"
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                WhatsApp
+              </a>
+              ,{" "}
+              <a
+                href={viberHref}
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Viber
+              </a>
+              )
+              <br />
+              <a
+                href={mailtoHref("Upit za maketu")}
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {CONTACT.email}
               </a>
               <br />
               Pošaljite STL, razmeru, broj komada i screenshot ili render koji
@@ -104,9 +144,9 @@ export default function KontaktPage() {
           <div>
             <h2 className="font-semibold text-foreground">Hitni rokovi</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Ako je predaja blizu, napišite tačan dan i sat. Reći ćemo otvoreno
-              šta može da se izvede, šta treba pojednostaviti i šta nije pametno
-              rizikovati.
+              Izrada obično traje jedan do dva radna dana, a hitna može i istog
+              dana. Napišite tačan dan i sat predaje, pa ćemo odmah reći šta
+              stiže na vreme i šta je bolje pojednostaviti.
             </p>
           </div>
         </div>

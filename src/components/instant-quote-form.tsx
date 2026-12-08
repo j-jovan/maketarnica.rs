@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -20,7 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { FdmSlicerCard } from "@/components/fdm-slicer-card";
+import { CATEGORY_LABELS, FdmSlicerCard } from "@/components/fdm-slicer-card";
 import { ResinSlicerCard } from "@/components/resin-slicer-card";
 import {
   computeProjectQuote,
@@ -28,6 +28,8 @@ import {
   type FdmMaterialCategory,
   type PickupLocationId,
 } from "@/lib/quote-engine";
+import { mailtoHref, whatsappHref } from "@/lib/contact";
+import { cn } from "@/lib/utils";
 
 const PICKUP: { id: PickupLocationId; title: string; line: string }[] = [
   {
@@ -49,6 +51,8 @@ const PICKUP: { id: PickupLocationId; title: string; line: string }[] = [
 
 export function InstantQuoteForm() {
   const [fdmGrams, setFdmGrams] = useState<number | null>(null);
+  const [fdmFile, setFdmFile] = useState<string | null>(null);
+  const [resinFile, setResinFile] = useState<string | null>(null);
   const [fdmCategory, setFdmCategory] = useState<FdmMaterialCategory>("pla_petg");
   const [resinMl, setResinMl] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -57,16 +61,25 @@ export function InstantQuoteForm() {
   const [safeDelivery, setSafeDelivery] = useState(false);
 
   const onFdmUpdate = useCallback(
-    (p: { grams: number | null; category: FdmMaterialCategory }) => {
+    (p: {
+      grams: number | null;
+      category: FdmMaterialCategory;
+      fileName: string | null;
+    }) => {
       setFdmGrams(p.grams);
       setFdmCategory(p.category);
+      setFdmFile(p.fileName);
     },
     [],
   );
 
-  const onResinUpdate = useCallback((p: { ml: number | null }) => {
-    setResinMl(p.ml);
-  }, []);
+  const onResinUpdate = useCallback(
+    (p: { ml: number | null; fileName: string | null }) => {
+      setResinMl(p.ml);
+      setResinFile(p.fileName);
+    },
+    [],
+  );
 
   const quote = useMemo(
     () =>
@@ -80,12 +93,32 @@ export function InstantQuoteForm() {
     [fdmGrams, fdmCategory, resinMl, quantity, finishing],
   );
 
+  const orderText = useMemo(() => {
+    const lines = ["Zdravo, šaljem model na proveru."];
+    if (fdmFile)
+      lines.push(
+        `FDM: ${fdmFile}, ${fdmGrams != null ? `oko ${Math.round(fdmGrams)} g po komadu, ` : ""}${CATEGORY_LABELS[fdmCategory]}`,
+      );
+    if (resinFile)
+      lines.push(
+        `SLA: ${resinFile}${resinMl != null ? `, oko ${Math.round(resinMl)} ml po komadu` : ""}`,
+      );
+    lines.push(`Količina: ${quantity}`);
+    if (finishing) lines.push("Dorada za prezentaciju: da");
+    lines.push(`Preuzimanje: ${PICKUP.find((x) => x.id === pickup)?.title}`);
+    if (safeDelivery) lines.push("Pažljivo pakovanje ili dostava: da");
+    if (quote.ukupnoRsd > 0)
+      lines.push(`Okvirna cena iz kalkulatora: ${formatRsd(quote.ukupnoRsd)}`);
+    lines.push("Razmera:", "Rok predaje:", "", "STL šaljem u sledećoj poruci.");
+    return lines.join("\n");
+  }, [fdmFile, fdmGrams, fdmCategory, resinFile, resinMl, quantity, finishing, pickup, safeDelivery, quote.ukupnoRsd]);
+
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,220px)] lg:items-start">
       <FdmSlicerCard quantity={quantity} onFdmUpdate={onFdmUpdate} />
       <ResinSlicerCard quantity={quantity} onResinUpdate={onResinUpdate} />
 
-      <aside className="lg:sticky lg:top-24">
+      <aside className="lg:sticky lg:top-24 lg:row-span-2">
         <Card className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-b from-card via-card to-primary/[0.06] shadow-lg shadow-primary/10">
           <CardHeader className="border-b border-border pb-4">
             <CardTitle className="text-sm font-bold uppercase tracking-[0.15em] text-primary">
@@ -117,7 +150,7 @@ export function InstantQuoteForm() {
         </Card>
       </aside>
 
-      <div className="lg:col-span-3">
+      <div className="lg:col-span-2">
         <Card className="overflow-hidden rounded-2xl border border-border bg-card shadow-md shadow-primary/5">
           <CardContent className="space-y-8 pt-8">
             <div className="grid gap-6 sm:max-w-md">
@@ -243,13 +276,34 @@ export function InstantQuoteForm() {
               </div>
             </div>
 
-            <Button
-              type="button"
-              size="lg"
-              className="h-12 w-full rounded-full text-sm font-semibold shadow-md shadow-primary/20 sm:w-auto sm:px-10"
-            >
-              Pošalji za proveru fajla
-            </Button>
+            <div className="space-y-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a
+                  href={whatsappHref(orderText)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-12 w-full rounded-full text-sm font-semibold shadow-md shadow-primary/20 sm:w-auto sm:px-10",
+                  )}
+                >
+                  Pošalji na WhatsApp
+                </a>
+                <a
+                  href={mailtoHref("Porudžbina makete", orderText)}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "h-12 w-full rounded-full border-primary/25 text-sm font-semibold sm:w-auto sm:px-8",
+                  )}
+                >
+                  Pošalji mejlom
+                </a>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Otvara se poruka sa podacima iz kalkulatora. STL fajl zakačite u
+                istu prepisku, pa potvrđujemo cenu i rok.
+              </p>
+            </div>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
               Lokacija:{" "}
               <span className="font-medium text-foreground">

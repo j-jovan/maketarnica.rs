@@ -3,7 +3,7 @@ import { Calculator } from "lucide-react";
 import { InstantQuoteForm } from "@/components/instant-quote-form";
 
 export const metadata: Metadata = {
-  title: "Kalkulator | Maketarnica.rs",
+  title: "Kalkulator",
   description:
     "Okvirna procena za FDM i SLA/resin 3D štampu arhitektonskih maketa iz STL fajla.",
 };

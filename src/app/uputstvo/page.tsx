@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Uputstvo | Maketarnica.rs",
+  title: "Uputstvo",
   description:
     "Kratko uputstvo za studente arhitekture: kako pripremiti STL za FDM ili resin 3D štampu makete.",
 };
