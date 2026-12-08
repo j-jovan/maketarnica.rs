@@ -12,7 +12,7 @@ import {
 } from "@react-three/drei";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import type { BufferGeometry, Group } from "three";
+import { Vector3, type BufferGeometry, type Group } from "three";
 import { Minus, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -34,44 +34,8 @@ function FitCamera({ tick }: { tick: number }) {
   return null;
 }
 
-function DefaultMassing() {
-  return (
-    <group>
-      <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.45, 0.44, 1.75]} />
-        <meshStandardMaterial
-          color="#3d6f7e"
-          roughness={0.55}
-          metalness={0.12}
-        />
-      </mesh>
-      <mesh position={[0, 0.95, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.2, 1.05, 1.2]} />
-        <meshStandardMaterial
-          color="#2a5562"
-          roughness={0.48}
-          metalness={0.16}
-        />
-      </mesh>
-      <mesh position={[0.08, 1.62, 0.12]} castShadow receiveShadow>
-        <boxGeometry args={[0.72, 0.48, 0.72]} />
-        <meshStandardMaterial
-          color="#b8956b"
-          roughness={0.42}
-          metalness={0.22}
-        />
-      </mesh>
-      <mesh position={[-0.85, 0.55, 0.25]} castShadow receiveShadow>
-        <boxGeometry args={[0.55, 0.7, 0.95]} />
-        <meshStandardMaterial
-          color="#4a7a88"
-          roughness={0.52}
-          metalness={0.1}
-        />
-      </mesh>
-    </group>
-  );
-}
+/** Maketa kuće koja se vrti dok posetilac ne učita svoj STL. */
+const HOUSE_STL = "/3d/kuca.stl";
 
 function StlModel({
   url,
@@ -99,6 +63,12 @@ function StlModel({
           return;
         }
         loaded = geo;
+        // STL je Z-gore, three.js Y-gore; svaki model svodimo na istu veličinu da kamera i podloga odgovaraju.
+        geo.rotateX(-Math.PI / 2);
+        geo.computeBoundingBox();
+        const size = geo.boundingBox!.getSize(new Vector3());
+        const s = 3 / Math.max(size.x, size.y, size.z, 1e-6);
+        geo.scale(s, s, s);
         geo.center();
         geo.computeVertexNormals();
         setGeometry(geo);
@@ -258,19 +228,13 @@ function Scene({
       <Bounds margin={1.25} maxDuration={0.35} observe={false}>
         <FitCamera tick={fitTick} />
         <SpinGroup>
-          {stlUrl ? (
-            <Center>
-              <StlModel
-                url={stlUrl}
-                onError={onStlError}
-                onLoaded={onStlLoaded}
-              />
-            </Center>
-          ) : (
-            <Center>
-              <DefaultMassing />
-            </Center>
-          )}
+          <Center>
+            <StlModel
+              url={stlUrl ?? HOUSE_STL}
+              onError={onStlError}
+              onLoaded={onStlLoaded}
+            />
+          </Center>
         </SpinGroup>
       </Bounds>
       <ZoomableControls onReady={onZoomReady} />
@@ -409,22 +373,16 @@ export function HeroWireframe() {
         tabIndex={-1}
         onChange={onFile}
       />
-      {!stlUrl ? (
-        <div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center p-6">
-          <div className="pointer-events-auto flex flex-col items-center gap-3">
-            <Button
-              type="button"
-              size="lg"
-              variant="secondary"
-              onClick={() => fileRef.current?.click()}
-              className="rounded-full border border-primary/20 bg-card/95 px-8 py-6 text-sm font-semibold shadow-lg backdrop-blur-sm hover:bg-card"
-            >
-              <Upload className="mr-2 size-4" strokeWidth={2} />
-              Učitaj STL
-            </Button>
-          </div>
-        </div>
-      ) : null}
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        onClick={() => fileRef.current?.click()}
+        className="absolute left-3 top-3 z-[3] rounded-full border border-primary/20 bg-card/95 px-4 text-xs font-semibold shadow-md backdrop-blur-sm hover:bg-card"
+      >
+        <Upload className="mr-1.5 size-3.5" strokeWidth={2} />
+        Učitaj svoj STL
+      </Button>
 
       <p className="pointer-events-none absolute bottom-3 left-3 z-[3] max-w-[11rem] rounded-xl bg-card/90 px-3 py-2 text-[11px] leading-snug text-muted-foreground shadow-sm backdrop-blur-sm sm:max-w-[15rem]">
         Prevucite da okrenete model. Zum je na točkiću i dugmadima desno.

@@ -5,6 +5,9 @@ export const CONTACT = {
   phoneE164: "+381645847802",
   instagram: "maketarnica.rs",
   pib: "100318567",
+  legalName: "Jovan Jovanović PR Zmaj",
+  mb: "52281768",
+  street: "Kneza Višeslava 88",
 } as const;
 
 const phoneDigits = CONTACT.phoneE164.slice(1);

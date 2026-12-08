@@ -123,7 +123,8 @@ export function InstantQuoteForm() {
                 {formatRsd(quote.ukupnoRsd)}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Konačnu cenu potvrđujemo kad pregledamo fajl.
+                Konačnu cenu potvrđujemo kad pregledamo fajl. Za veoma velike
+                modele tražimo avans.
               </p>
             </div>
             {quote.groupDiscountApplied ? (
@@ -289,7 +290,9 @@ export function InstantQuoteForm() {
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 Otvara se poruka sa podacima iz kalkulatora. STL fajl zakačite u
-                istu prepisku, pa potvrđujemo cenu i rok.
+                istu prepisku, pa potvrđujemo cenu i rok. Kalkulator čita STL
+                samo u vašem pregledaču i nigde ga ne šalje, a fajlove koje nam
+                pošaljete brišemo čim završimo projekat.
               </p>
             </div>
             <p className="text-[11px] leading-relaxed text-muted-foreground">

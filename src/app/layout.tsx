@@ -26,17 +26,24 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Maketarnica.rs", locale: "sr_RS", type: "website" },
 };
 
-// Podaci za Google pretragu; ulica i matični broj dolaze kad budu poznati.
+// Podaci o firmi za Google pretragu.
 const localBusiness = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   name: "Maketarnica",
+  legalName: CONTACT.legalName,
+  taxID: CONTACT.pib,
   url: SITE_URL,
   image: `${SITE_URL}/opengraph-image.jpg`,
   description: "3D štampa arhitektonskih maketa, FDM i SLA, za studente i biroe.",
   telephone: CONTACT.phoneE164,
   email: CONTACT.email,
-  address: { "@type": "PostalAddress", addressLocality: "Beograd", addressCountry: "RS" },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: CONTACT.street,
+    addressLocality: "Beograd",
+    addressCountry: "RS",
+  },
   areaServed: "Beograd",
   sameAs: [instagramHref],
 };

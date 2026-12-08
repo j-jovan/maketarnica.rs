@@ -41,7 +41,8 @@ export default function KontaktPage() {
           informaciju da li je maketa za radnu proveru ili finalnu prezentaciju.
           Preuzimanje je moguće na tri lokacije uz dogovor, a po potrebi šaljemo
           i taksijem ili Glovom. Minimalne porudžbine nema, pišite i za jedan
-          mali deo.
+          mali deo. Za veoma velike modele tražimo avans. Fajlove brišemo čim
+          završimo projekat.
         </p>
         <div className="flex flex-wrap gap-3">
           <a

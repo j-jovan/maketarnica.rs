@@ -93,7 +93,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border/60">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">
-          © {new Date().getFullYear()} Maketarnica.rs · PIB {CONTACT.pib}
+          © {new Date().getFullYear()} Maketarnica.rs · {CONTACT.legalName},{" "}
+          {CONTACT.street}, Beograd · MB {CONTACT.mb} · PIB {CONTACT.pib}
         </p>
       </div>
     </footer>
