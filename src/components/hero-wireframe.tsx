@@ -422,13 +422,13 @@ export function HeroWireframe() {
               <Upload className="mr-2 size-4" strokeWidth={2} />
               Učitaj STL
             </Button>
-            <p className="max-w-[240px] text-center text-[11px] leading-relaxed text-muted-foreground">
-              Točkić zumira. Okretanje mišem. Senke sa prednje strane. Posle učitavanja
-              ostaju samo kontrole zumiranja.
-            </p>
           </div>
         </div>
       ) : null}
+
+      <p className="pointer-events-none absolute bottom-3 left-3 z-[3] max-w-[11rem] rounded-xl bg-card/90 px-3 py-2 text-[11px] leading-snug text-muted-foreground shadow-sm backdrop-blur-sm sm:max-w-[15rem]">
+        Prevucite da okrenete model. Zum je na točkiću i dugmadima desno.
+      </p>
 
       <div className="pointer-events-none absolute bottom-3 right-3 z-[3] flex gap-2">
         <div className="pointer-events-auto flex overflow-hidden rounded-full border border-primary/20 bg-card/95 shadow-md backdrop-blur-sm">

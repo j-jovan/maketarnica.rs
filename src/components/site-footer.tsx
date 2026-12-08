@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   CONTACT,
+  LOCATIONS,
   instagramHref,
   mailtoHref,
   telHref,
@@ -66,9 +67,11 @@ export function SiteFooter() {
             Preuzimanje
           </h2>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-            <li>Vidikovac, Kneza Višeslava 88</li>
-            <li>Medaković 2, kod Maxija</li>
-            <li>Centar, Studentski trg</li>
+            {LOCATIONS.map((l) => (
+              <li key={l.id}>
+                {l.title}, {l.address}
+              </li>
+            ))}
           </ul>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             Termin dogovaramo porukom, praktično u bilo koje doba.

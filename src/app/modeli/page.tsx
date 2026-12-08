@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Layers } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { WorkPhoto } from "@/components/work-photo";
+import { RADOVI } from "@/lib/radovi";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -75,6 +77,17 @@ export default function ModeliPage() {
           </article>
         ))}
       </div>
+
+      <section className="mt-16">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">
+          Radovi iz radionice
+        </h2>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {RADOVI.map((photo) => (
+            <WorkPhoto key={photo.src} photo={photo} />
+          ))}
+        </div>
+      </section>
 
       <div className="mt-8 rounded-2xl border border-dashed border-primary/25 bg-gradient-to-br from-card to-primary/[0.04] p-8 text-center">
         <p className="text-sm font-medium leading-relaxed text-muted-foreground">

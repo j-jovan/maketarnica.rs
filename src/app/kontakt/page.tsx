@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { CONTACT, mailtoHref, telHref, viberHref, whatsappHref } from "@/lib/contact";
+import {
+  CONTACT,
+  LOCATIONS,
+  mailtoHref,
+  mapsHref,
+  telHref,
+  viberHref,
+  whatsappHref,
+} from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -11,32 +19,11 @@ export const metadata: Metadata = {
     "Kontakt za procenu, rokove i preuzimanje arhitektonskih maketa u Beogradu.",
 };
 
-const locations = [
-  {
-    title: "Vidikovac",
-    address: "Kneza Višeslava 88",
-    note: "Preuzimanje uz dogovor termina.",
-    href: "https://www.google.com/maps/search/?api=1&query=Kneza%20Vi%C5%A1eslava%2088%2C%20Beograd",
-    embed:
-      "https://www.google.com/maps?q=Kneza%20Vi%C5%A1eslava%2088%2C%20Beograd&output=embed",
-  },
-  {
-    title: "Medaković 2",
-    address: "Radovana Simića Cige, kod Maxija",
-    note: "Praktično za preuzimanje sa istočne strane grada.",
-    href: "https://www.google.com/maps/search/?api=1&query=Radovana%20Simi%C4%87a%20Cige%20Maxi%2C%20Beograd",
-    embed:
-      "https://www.google.com/maps?q=Radovana%20Simi%C4%87a%20Cige%20Maxi%2C%20Beograd&output=embed",
-  },
-  {
-    title: "Centar grada",
-    address: "Studentski trg",
-    note: "Najbliže fakultetu, uz prethodni dogovor.",
-    href: "https://www.google.com/maps/search/?api=1&query=Studentski%20trg%2C%20Beograd",
-    embed:
-      "https://www.google.com/maps?q=Studentski%20trg%2C%20Beograd&output=embed",
-  },
-] as const;
+const NOTES: Record<(typeof LOCATIONS)[number]["id"], string> = {
+  vidikovac: "Preuzimanje uz dogovor termina.",
+  medakovic_2: "Praktično za preuzimanje sa istočne strane grada.",
+  centar: "Najbliže fakultetu, uz prethodni dogovor.",
+};
 
 export default function KontaktPage() {
   return (
@@ -87,9 +74,8 @@ export default function KontaktPage() {
           <div>
             <h2 className="font-semibold text-foreground">Lokacije</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Vidikovac (Kneza Višeslava 88), Medaković 2 (Radovana Simića
-              Cige kod Maxija) i centar grada (Studentski trg). Termin
-              dogovaramo porukom, praktično u bilo koje doba.
+              Vidikovac, Medaković 2 i centar grada. Adrese i mape su ispod.
+              Termin dogovaramo porukom, praktično u bilo koje doba.
             </p>
           </div>
         </div>
@@ -163,14 +149,14 @@ export default function KontaktPage() {
           </p>
         </div>
         <div className="grid gap-6 lg:grid-cols-3">
-          {locations.map((location) => (
+          {LOCATIONS.map((location) => (
             <article
-              key={location.title}
+              key={location.id}
               className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
             >
               <iframe
-                title={`Google mapa - ${location.title}`}
-                src={location.embed}
+                title={`Google mapa: ${location.title}`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(location.query)}&output=embed`}
                 className="h-48 w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -181,10 +167,10 @@ export default function KontaktPage() {
                   {location.address}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {location.note}
+                  {NOTES[location.id]}
                 </p>
                 <a
-                  href={location.href}
+                  href={mapsHref(location.query)}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-4 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"

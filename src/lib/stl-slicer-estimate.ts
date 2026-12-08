@@ -17,7 +17,19 @@ export type SolidVolumeResult = {
   solidMm3: number;
   approximate: boolean;
   note?: string;
+  /** Dimenzije modela (x, y, z) u mm, kako ih slicer čita. */
+  sizeMm: [number, number, number];
 };
+
+/** Upozorenje kada dimenzije liče na pogrešne jedinice ili razmeru pri izvozu. */
+export function sizeWarning([x, y, z]: SolidVolumeResult["sizeMm"]): string | null {
+  const max = Math.max(x, y, z);
+  if (max > 1000)
+    return "Model je duži od 1 m. Proverite da li ste ga pre izvoza umanjili na razmeru makete.";
+  if (max < 5)
+    return "Model je manji od 5 mm. Možda je izvezen u metrima ili centimetrima umesto u milimetrima.";
+  return null;
+}
 
 export type SlicerEstimate = {
   grams: number;
@@ -27,6 +39,7 @@ export type SlicerEstimate = {
   surfaceAreaMm2: number;
   approximate: boolean;
   note?: string;
+  sizeMm: SolidVolumeResult["sizeMm"];
 };
 
 export type ResinGeometryKind =
@@ -42,6 +55,7 @@ export type ResinMlEstimate = {
   solidMm3: number;
   approximate: boolean;
   note?: string;
+  sizeMm: SolidVolumeResult["sizeMm"];
   /** Heuristika: tanki omotač vs pun volumen (za upozorenja u UI). */
   geometryKind: ResinGeometryKind;
   /** Upozorenje kada heuristika ukazuje na moguću grešku u odnosu na realan slicer. */
@@ -113,7 +127,7 @@ const RESIN_THICK_EQUIV_MM = 4.25;
 
 /**
  * Približna „srednja debljina“ mm = V/A: mala vrednost ≈ tanki omotač / tanki zid,
- * velika ≈ pun (čvrst) volumen u STL-u — realan slicer sa hollowing-om često daje manje ml.
+ * velika ≈ pun (čvrst) volumen u STL-u; realan slicer sa hollowing-om često daje manje ml.
  */
 export function classifyResinMeshGeometry(params: {
   solidMm3: number;
@@ -132,7 +146,7 @@ export function classifyResinMeshGeometry(params: {
     return {
       kind: "thin_shell",
       warning:
-        "Model deluje kao tanki omotač ili tanki zid u odnosu na površinu (ili otvoren / nepotpun mesh). Naša procena koristi zapreminu zatvorenog mesha — slicer sa hollowing-om ili ispravnim shell-om često daje drugačiji broj ml.",
+        "Model izgleda kao tanak omotač ili nije zatvoren. Računamo zapreminu zatvorenog mesha, pa slicer sa šupljim modelom (hollowing) ili ispravnim zidovima može da pokaže drugačiji broj ml.",
     };
   }
   if (
@@ -142,7 +156,7 @@ export function classifyResinMeshGeometry(params: {
     return {
       kind: "solid_bulk",
       warning:
-        "Mesh deluje kao veliki pun (čvrst) volumen. Tvoj slicer često prikazuje manje smole zbog hollowing-a, rupe za cure i drugačijeg obima/supporta. Ovde je: zapremina mesha + okvirno 38% na support strukture — zato broj može biti veći od prikaza u slicer-u.",
+        "Model je pun i masivan. Ovde računamo zapreminu mesha i okvirno 38% više za podupirače, pa broj može biti veći nego u vašem sliceru, koji obično računa sa šupljim modelom i rupama za oticanje smole.",
     };
   }
   return { kind: "typical" };
@@ -157,6 +171,7 @@ export function resolveSolidVolumeMm3(
   const size = new Vector3();
   box.getSize(size);
   const bboxVol = Math.max(size.x * size.y * size.z, 1e-9);
+  const sizeMm: SolidVolumeResult["sizeMm"] = [size.x, size.y, size.z];
 
   const volSigned = computeSignedMeshVolumeMm3(geometry);
   const volAbs = Math.abs(volSigned);
@@ -166,15 +181,16 @@ export function resolveSolidVolumeMm3(
     return {
       solidMm3: bboxVol * 0.12,
       approximate: true,
+      sizeMm,
       note:
-        "Geometrija verovatno nije zatvorena — koristi se gruba procena iz bounding box-a.",
+        "Geometrija verovatno nije zatvorena, pa računamo grubu procenu iz spoljnih dimenzija modela.",
     };
   }
-  return { solidMm3: volAbs, approximate: false };
+  return { solidMm3: volAbs, approximate: false, sizeMm };
 }
 
 export function estimatePlaSlicerGrams(geometry: BufferGeometry): SlicerEstimate {
-  const { solidMm3, approximate, note } = resolveSolidVolumeMm3(geometry);
+  const { solidMm3, approximate, note, sizeMm } = resolveSolidVolumeMm3(geometry);
   const surfaceArea = computeSurfaceAreaMm2(geometry);
 
   const shellByWall = surfaceArea * SLICER_WALL_THICKNESS_MM;
@@ -192,6 +208,7 @@ export function estimatePlaSlicerGrams(geometry: BufferGeometry): SlicerEstimate
     surfaceAreaMm2: surfaceArea,
     approximate,
     note,
+    sizeMm,
   };
 }
 
@@ -199,7 +216,7 @@ export function estimatePlaSlicerGrams(geometry: BufferGeometry): SlicerEstimate
 export function estimateResinMlWithSupports(
   geometry: BufferGeometry,
 ): ResinMlEstimate {
-  const { solidMm3, approximate, note } = resolveSolidVolumeMm3(geometry);
+  const { solidMm3, approximate, note, sizeMm } = resolveSolidVolumeMm3(geometry);
   geometry.computeBoundingBox();
   const box = geometry.boundingBox ?? new Box3();
   const size = new Vector3();
@@ -222,6 +239,7 @@ export function estimateResinMlWithSupports(
     solidMm3,
     approximate,
     note,
+    sizeMm,
     geometryKind: kind,
     geometryWarning: warning,
   };

@@ -28,26 +28,11 @@ import {
   type FdmMaterialCategory,
   type PickupLocationId,
 } from "@/lib/quote-engine";
-import { mailtoHref, whatsappHref } from "@/lib/contact";
+import { LOCATIONS, mailtoHref, whatsappHref } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
-const PICKUP: { id: PickupLocationId; title: string; line: string }[] = [
-  {
-    id: "medakovic_2",
-    title: "Medaković 2",
-    line: "Radovana Simića Cige, kod Maxija",
-  },
-  {
-    id: "centar",
-    title: "Centar grada",
-    line: "Studentski trg, uz dogovor termina",
-  },
-  {
-    id: "vidikovac",
-    title: "Vidikovac",
-    line: "Kneza Višeslava 88",
-  },
-];
+const PICKUP: readonly { id: PickupLocationId; title: string; address: string }[] =
+  LOCATIONS;
 
 export function InstantQuoteForm() {
   const [fdmGrams, setFdmGrams] = useState<number | null>(null);
@@ -137,6 +122,9 @@ export function InstantQuoteForm() {
               <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-primary">
                 {formatRsd(quote.ukupnoRsd)}
               </p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                Konačnu cenu potvrđujemo kad pregledamo fajl.
+              </p>
             </div>
             {quote.groupDiscountApplied ? (
               <Badge
@@ -222,7 +210,7 @@ export function InstantQuoteForm() {
                         {p.title}
                       </span>
                       <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                        {p.line}
+                        {p.address}
                       </span>
                     </span>
                   </label>

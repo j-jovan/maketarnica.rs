@@ -5,6 +5,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StylesheetRecovery } from "@/components/stylesheet-recovery";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CONTACT, instagramHref } from "@/lib/contact";
+
+const SITE_URL = "https://maketarnica.rs";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -13,12 +16,29 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Maketarnica.rs",
     template: "%s | Maketarnica.rs",
   },
   description:
     "FDM i SLA 3D štampa arhitektonskih maketa za studente u Beogradu. Izrada za jedan do dva radna dana.",
+  openGraph: { siteName: "Maketarnica.rs", locale: "sr_RS", type: "website" },
+};
+
+// Podaci za Google pretragu; ulica i matični broj dolaze kad budu poznati.
+const localBusiness = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "Maketarnica",
+  url: SITE_URL,
+  image: `${SITE_URL}/opengraph-image.jpg`,
+  description: "3D štampa arhitektonskih maketa, FDM i SLA, za studente i biroe.",
+  telephone: CONTACT.phoneE164,
+  email: CONTACT.email,
+  address: { "@type": "PostalAddress", addressLocality: "Beograd", addressCountry: "RS" },
+  areaServed: "Beograd",
+  sameAs: [instagramHref],
 };
 
 export default function RootLayout({
@@ -31,6 +51,10 @@ export default function RootLayout({
       <body
         className={`${inter.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }}
+        />
         <StylesheetRecovery />
         <TooltipProvider delay={200}>
           <SiteHeader />

@@ -30,6 +30,7 @@ import {
   estimatePlaSlicerGrams,
   type SlicerEstimate,
 } from "@/lib/stl-slicer-estimate";
+import { ModelSize } from "@/components/model-size";
 
 export const CATEGORY_LABELS: Record<FdmMaterialCategory, string> = {
   pla_petg: "PLA / PETG",
@@ -210,6 +211,7 @@ export function FdmSlicerCard({ quantity, onFdmUpdate }: Props) {
                 Obriši
               </Button>
             </div>
+            <ModelSize size={estimate.sizeMm} />
             {estimate.approximate ? (
               <p className="text-xs text-amber-800">Približna procena geometrije.</p>
             ) : null}

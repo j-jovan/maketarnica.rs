@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPinned, Palette, Printer, Sparkles, Truck, Zap } from "lucide-react";
 import { HomeHeroCanvas } from "@/components/home-hero-canvas";
+import { WorkPhoto } from "@/components/work-photo";
+import { RADOVI } from "@/lib/radovi";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -124,6 +126,30 @@ export default function Home() {
           <div>
             <HomeHeroCanvas />
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
+              Iz radionice
+            </h2>
+            <p className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Makete koje smo štampali
+            </p>
+          </div>
+          <Link
+            href="/modeli"
+            className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Sve fotke
+          </Link>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {RADOVI.slice(0, 3).map((photo) => (
+            <WorkPhoto key={photo.src} photo={photo} />
+          ))}
         </div>
       </section>
 
