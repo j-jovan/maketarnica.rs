@@ -79,7 +79,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-mat-line/30">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-primary-foreground/70 sm:px-8">
+        <p className="mx-auto max-w-7xl px-4 pt-5 pb-24 text-sm text-primary-foreground/70 sm:px-8 sm:pb-5">
           © {new Date().getFullYear()} {CONTACT.legalName}, {CONTACT.street}, Beograd. MB{" "}
           {CONTACT.mb}, PIB {CONTACT.pib}.
         </p>

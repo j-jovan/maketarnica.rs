@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
+import { WhatsappButton } from "@/components/whatsapp-button";
 import { SiteHeader } from "@/components/site-header";
 import { StylesheetRecovery } from "@/components/stylesheet-recovery";
 import { CONTACT, PAYMENT, instagramHref } from "@/lib/contact";
@@ -69,6 +70,7 @@ export default function RootLayout({
         <SiteHeader />
         {children}
         <SiteFooter />
+        <WhatsappButton />
       </body>
     </html>
   );

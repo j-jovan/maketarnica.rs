@@ -4,7 +4,7 @@ import Link from "next/link";
 import { HomeHero } from "@/components/home-hero";
 import { WorkPhoto } from "@/components/work-photo";
 import { buttonVariants } from "@/components/ui/button";
-import { LOCATIONS, PAYMENT, mapsHref, whatsappHref } from "@/lib/contact";
+import { LOCATIONS, PAYMENT, mapsHref, whatsappQuestionHref } from "@/lib/contact";
 import { HOUSE_FILE_SCALE, houseEstimates } from "@/lib/kuca";
 import {
   FDM_RSD_PER_GRAM,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/quote-engine";
 import { RADOVI } from "@/lib/radovi";
 import { FDM_WALL_MIN_MM, SLA_MIN_MM, fmtMm } from "@/lib/razmera";
+import { MAX_PIECE } from "@/lib/stl-slicer-estimate";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -70,7 +71,10 @@ const extras = [
     body: `Brušenje, kitovanje i primer: ${formatRsd(FINISHING_FLAT_RSD)} i još ${percent(FINISHING_PERCENT)} na cenu materijala.`,
   },
   { name: "Hitna izrada", body: "Može i isti dan. Cena je po dogovoru." },
-  { name: "Najmanja porudžbina", body: "Nema je. Pišite i za jedan mali deo." },
+  {
+    name: "Veličina",
+    body: `Iz jednog dela štampamo do ${MAX_PIECE}, veće makete iz više delova. Najmanje porudžbine nema.`,
+  },
 ];
 
 const steps = [
@@ -227,7 +231,7 @@ export default function Home() {
             čeka, maketu šaljemo taksijem ili Glovom.
           </p>
           <a
-            href={whatsappHref("Zdravo, imam pitanje za maketu.")}
+            href={whatsappQuestionHref}
             target="_blank"
             rel="noreferrer"
             className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-6")}

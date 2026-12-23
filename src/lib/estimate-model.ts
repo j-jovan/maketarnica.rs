@@ -19,7 +19,7 @@ export type ModelEstimate = {
   slaRsd: number;
   /** Masivan model: cena smole pada ako se izdubi. */
   bulky: boolean;
-  /** Pogrešne jedinice ili razmera pri izvozu. */
+  /** Pogrešne jedinice ili razmera pri izvozu, ili model veći od jednog komada. */
   warning: string | null;
 };
 

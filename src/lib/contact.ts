@@ -24,6 +24,9 @@ export function whatsappHref(text?: string) {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
+/** Otvara WhatsApp sa započetom porukom, za opšta pitanja. */
+export const whatsappQuestionHref = whatsappHref("Zdravo, imam pitanje za maketu.");
+
 export function mailtoHref(subject: string, body?: string) {
   const q = `subject=${encodeURIComponent(subject)}`;
   return `mailto:${CONTACT.email}?${body ? `${q}&body=${encodeURIComponent(body)}` : q}`;

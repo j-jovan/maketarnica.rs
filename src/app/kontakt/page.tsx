@@ -11,6 +11,7 @@ import {
   telHref,
   viberHref,
   whatsappHref,
+  whatsappQuestionHref,
 } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export default function KontaktPage() {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
-              href={whatsappHref("Zdravo, imam pitanje za maketu.")}
+              href={whatsappQuestionHref}
               target="_blank"
               rel="noreferrer"
               className={cn(buttonVariants({ size: "lg" }))}

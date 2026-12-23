@@ -9,6 +9,7 @@ import {
   onModel,
   type Verdict,
 } from "@/lib/razmera";
+import { MAX_PIECE } from "@/lib/stl-slicer-estimate";
 
 export const metadata: Metadata = {
   title: "Uputstvo",
@@ -31,7 +32,7 @@ const steps = [
   },
   {
     title: "Podelite veliku maketu",
-    body: "Ako ploča ili zgrada prelazi radnu zapreminu štampača, bolje je planirati rezove po logici projekta nego kasnije krpiti komade.",
+    body: `Najveći komad iz jednog dela je ${MAX_PIECE}. Ako je ploča ili zgrada veća, planirajte rezove po logici projekta, na primer po spratovima ili lamelama.`,
   },
   {
     title: "Odvojite materijale",
