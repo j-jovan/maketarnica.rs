@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   CONTACT,
   LOCATIONS,
+  PAYMENT,
+  instagramHref,
   mailtoHref,
   mapsHref,
   telHref,
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Kontakt",
   description:
-    "Kontakt za procenu, rokove i preuzimanje arhitektonskih maketa u Beogradu.",
+    "Telefon, WhatsApp, Viber i mejl, rokovi, plaćanje i tri mesta za preuzimanje arhitektonskih maketa u Beogradu.",
 };
 
 const NOTES: Record<(typeof LOCATIONS)[number]["id"], string> = {
@@ -25,160 +26,125 @@ const NOTES: Record<(typeof LOCATIONS)[number]["id"], string> = {
   centar: "Najbliže fakultetu, uz prethodni dogovor.",
 };
 
+const facts = [
+  {
+    title: "Šta da pošaljete",
+    body: "STL, razmeru, broj komada, dan i sat predaje. Pomaže i render koji pokazuje šta mora da ostane čitljivo na maketi.",
+  },
+  {
+    title: "Rokovi",
+    body: "Izrada obično traje jedan do dva radna dana. Hitna može i istog dana, a cenu dogovaramo prema modelu i roku.",
+  },
+  {
+    title: "Plaćanje",
+    body: `Možete da birate: ${PAYMENT}. Za veoma velike modele tražimo avans.`,
+  },
+  {
+    title: "Porudžbina i fajlovi",
+    body: "Minimalne porudžbine nema, pišite i za jedan mali deo. Fajlove brišemo čim završimo projekat.",
+  },
+];
+
+const link = "underline underline-offset-4";
+
 export default function KontaktPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <div className="mb-10 max-w-2xl space-y-4">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-          <Mail className="size-3.5" strokeWidth={2} />
-          Kontakt i rokovi
+    <main className="mx-auto max-w-7xl px-4 pt-12 pb-24 sm:px-8 sm:pt-16">
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div>
+          <h1 className="text-6xl sm:text-7xl">Imate rok? Pošaljite fajl što pre.</h1>
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+            Odmah ćemo reći šta stiže na vreme, šta je bolje pojednostaviti i da
+            li je za vaš model bolji FDM, SLA ili oba.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a
+              href={whatsappHref("Zdravo, imam pitanje za maketu.")}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(buttonVariants({ size: "lg" }))}
+            >
+              Pišite na WhatsApp
+            </a>
+            <Link
+              href="/kalkulator"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            >
+              Izračunajte okvirnu cenu
+            </Link>
+          </div>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Imate rok? Pošaljite fajl pre nego što postane kasno.
-        </h1>
-        <p className="text-base leading-relaxed text-muted-foreground">
-          Najbrže krećemo kada pošaljete STL, željenu razmeru, rok predaje i
-          informaciju da li je maketa za radnu proveru ili finalnu prezentaciju.
-          Preuzimanje je moguće na tri lokacije uz dogovor, a po potrebi šaljemo
-          i taksijem ili Glovom. Minimalne porudžbine nema, pišite i za jedan
-          mali deo. Za veoma velike modele tražimo avans. Fajlove brišemo čim
-          završimo projekat.
-        </p>
-        <div className="flex flex-wrap gap-3">
+        <address className="space-y-2 text-lg not-italic">
           <a
-            href={whatsappHref("Zdravo, imam pitanje za maketu.")}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "rounded-full px-8 shadow-md shadow-primary/20",
-            )}
+            href={telHref}
+            className="block font-heading text-5xl leading-none font-extrabold whitespace-nowrap text-primary"
           >
-            Piši na WhatsApp
+            {CONTACT.phoneDisplay}
           </a>
-          <Link
-            href="/kalkulator"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "rounded-full border-primary/25 px-8",
-            )}
-          >
-            Prvo izračunaj okvirnu cenu
-          </Link>
-        </div>
-      </div>
-      <div className="grid gap-6 md:grid-cols-3">
-        <div className="flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <MapPin className="size-5" strokeWidth={1.75} />
-          </div>
-          <div>
-            <h2 className="font-semibold text-foreground">Lokacije</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Vidikovac, Medaković 2 i centar grada. Adrese i mape su ispod.
-              Termin dogovaramo porukom, praktično u bilo koje doba.
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/25 text-accent-foreground">
-            <MessageCircle className="size-5" strokeWidth={1.75} />
-          </div>
-          <div>
-            <h2 className="font-semibold text-foreground">Poruka ili mejl</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              <a
-                href={telHref}
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {CONTACT.phoneDisplay}
-              </a>{" "}
-              (
-              <a
-                href={whatsappHref()}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary underline-offset-4 hover:underline"
-              >
-                WhatsApp
-              </a>
-              ,{" "}
-              <a
-                href={viberHref}
-                className="text-primary underline-offset-4 hover:underline"
-              >
-                Viber
-              </a>
-              )
-              <br />
-              <a
-                href={mailtoHref("Upit za maketu")}
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {CONTACT.email}
-              </a>
-              <br />
-              Pošaljite STL, razmeru, broj komada i screenshot ili render koji
-              pokazuje šta treba da ostane čitljivo. Tako odmah znamo da li je
-              bolje FDM, SLA/resin ili kombinacija.
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-            <Clock className="size-5" strokeWidth={1.75} />
-          </div>
-          <div>
-            <h2 className="font-semibold text-foreground">Hitni rokovi</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Izrada obično traje jedan do dva radna dana, a hitna može i istog
-              dana. Napišite tačan dan i sat predaje, pa ćemo odmah reći šta
-              stiže na vreme i šta je bolje pojednostaviti.
-            </p>
-          </div>
-        </div>
+          <p>
+            Isti broj je na{" "}
+            <a href={whatsappHref()} target="_blank" rel="noreferrer" className={link}>
+              WhatsApp-u
+            </a>{" "}
+            i{" "}
+            <a href={viberHref} className={link}>
+              Viberu
+            </a>
+            .
+          </p>
+          <p>
+            <a href={mailtoHref("Upit za maketu")} className={link}>
+              {CONTACT.email}
+            </a>
+          </p>
+          <p>
+            <a href={instagramHref} target="_blank" rel="noreferrer" className={link}>
+              @{CONTACT.instagram}
+            </a>{" "}
+            na Instagramu
+          </p>
+        </address>
       </div>
 
-      <section className="mt-12">
-        <div className="mb-6 max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            Google Maps lokacije
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Lokaciju biramo posle potvrde fajla i termina, da maketa ne stoji
-            nepotrebno u transportu.
-          </p>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-3">
+      <dl className="mt-16 grid gap-x-10 gap-y-8 border-t-2 border-foreground pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        {facts.map((f) => (
+          <div key={f.title}>
+            <dt className="text-lg font-semibold">{f.title}</dt>
+            <dd className="mt-1.5 text-muted-foreground">{f.body}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="mt-24">
+        <h2 className="text-5xl sm:text-6xl">Mesta za preuzimanje</h2>
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+          Termin dogovaramo porukom, praktično u bilo koje doba. Po potrebi
+          maketu šaljemo taksijem ili Glovom.
+        </p>
+        <div className="mt-8 grid gap-x-8 gap-y-10 lg:grid-cols-3">
           {LOCATIONS.map((location) => (
-            <article
-              key={location.id}
-              className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-            >
+            <article key={location.id}>
               <iframe
                 title={`Google mapa: ${location.title}`}
                 src={`https://www.google.com/maps?q=${encodeURIComponent(location.query)}&output=embed`}
-                className="h-48 w-full border-0"
+                className="h-60 w-full rounded-lg border-0 bg-secondary"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
-              <div className="p-5">
-                <h3 className="font-semibold text-foreground">{location.title}</h3>
-                <p className="mt-1 text-sm font-medium text-primary">
-                  {location.address}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {NOTES[location.id]}
-                </p>
-                <a
-                  href={mapsHref(location.query)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  Otvori u Google Maps
-                </a>
-              </div>
+              <h3 className="mt-4 font-heading text-3xl leading-none font-extrabold">
+                {location.title}
+              </h3>
+              <p className="mt-1.5 font-semibold">{location.address}</p>
+              <p className="mt-1 text-muted-foreground">{NOTES[location.id]}</p>
+              <a
+                href={mapsHref(location.query)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Google Maps: ${location.title}`}
+                className="mt-2 inline-block font-semibold text-primary underline underline-offset-4"
+              >
+                Otvorite u Google Maps
+              </a>
             </article>
           ))}
         </div>

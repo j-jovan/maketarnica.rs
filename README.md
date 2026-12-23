@@ -36,4 +36,6 @@ Jednom treba podesiti:
 
 Ručna objava i dalje radi: `npm run build`, pa sadržaj `out/` otpremite u `public_html`.
 
-Kontakt podaci, podaci o firmi i lokacije su u `src/lib/contact.ts`, a fotke radova u `src/lib/radovi.ts` i `public/radovi/`. Kuća koja se vrti na početnoj je `public/3d/kuca.stl`; zamenite je bilo kojim STL-om istog imena.
+Kontakt podaci, podaci o firmi i lokacije su u `src/lib/contact.ts`, a fotke radova u `src/lib/radovi.ts` i `public/radovi/`. Cene su u `src/lib/quote-engine.ts`; odatle ih čitaju i kalkulator i cenovnik na početnoj. Razmere i najmanje debljine su u `src/lib/razmera.ts`.
+
+Kuća na podlozi na početnoj je `public/3d/kuca.stl`, u milimetrima i u razmeri 1:100. Možete da je zamenite drugim STL-om istog imena; dimenzije i cene se preračunaju pri sledećem buildu. Ako je model u drugoj razmeri, promenite `HOUSE_FILE_SCALE` u `src/lib/kuca.ts`.

@@ -10,6 +10,9 @@ export const CONTACT = {
   street: "Kneza Višeslava 88",
 } as const;
 
+/** Načini plaćanja, za početnu, kontakt i podatke za Google. */
+export const PAYMENT = "keš pri preuzimanju, uplata na račun ili IPS QR";
+
 const phoneDigits = CONTACT.phoneE164.slice(1);
 
 export const telHref = `tel:${CONTACT.phoneE164}`;

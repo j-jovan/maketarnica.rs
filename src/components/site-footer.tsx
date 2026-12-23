@@ -9,39 +9,30 @@ import {
   whatsappHref,
 } from "@/lib/contact";
 
-const linkClass =
-  "text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline";
+const linkClass = "underline-offset-4 hover:underline";
+const headingClass = "font-sans text-base leading-normal font-semibold";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/80 bg-card/45">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        <div className="space-y-3">
-          <Link href="/" className="inline-flex flex-col leading-none">
-            <span className="bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-lg font-bold tracking-tight text-transparent">
-              Maketarnica
-            </span>
-            <span className="mt-1 text-[11px] font-medium uppercase tracking-[0.35em] text-muted-foreground">
-              3D štampa maketa
-            </span>
-          </Link>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+    <footer className="bg-mat-deep text-primary-foreground">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
+        <div>
+          <p className="font-heading text-3xl leading-none font-extrabold">Maketarnica</p>
+          <p className="mt-3 max-w-xs text-primary-foreground/80">
             FDM i SLA štampa arhitektonskih maketa u Beogradu. Nema minimalne
             porudžbine.
           </p>
         </div>
 
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Kontakt
-          </h2>
-          <ul className="mt-4 space-y-2">
+          <h2 className={headingClass}>Kontakt</h2>
+          <ul className="mt-3 space-y-2 text-primary-foreground/80">
             <li>
               <a href={telHref} className={linkClass}>
                 {CONTACT.phoneDisplay}
               </a>
             </li>
-            <li className="flex gap-3">
+            <li className="flex gap-4">
               <a href={whatsappHref()} target="_blank" rel="noreferrer" className={linkClass}>
                 WhatsApp
               </a>
@@ -63,38 +54,34 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Preuzimanje
-          </h2>
-          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+          <h2 className={headingClass}>Preuzimanje</h2>
+          <ul className="mt-3 space-y-2 text-primary-foreground/80">
             {LOCATIONS.map((l) => (
               <li key={l.id}>
                 {l.title}, {l.address}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Termin dogovaramo porukom, praktično u bilo koje doba.
-          </p>
         </div>
 
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Rokovi
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Izrada traje jedan do dva radna dana. Hitna izrada je moguća i
-            istog dana, javite se odmah.
+          <h2 className={headingClass}>Rokovi</h2>
+          <p className="mt-3 text-primary-foreground/80">
+            Izrada traje jedan do dva radna dana. Hitna izrada je moguća i istog
+            dana, po dogovorenoj ceni.
           </p>
-          <Link href="/kalkulator" className={`${linkClass} mt-3 inline-block font-semibold text-primary`}>
-            Izračunaj okvirnu cenu
+          <Link
+            href="/kalkulator"
+            className="mt-3 inline-block font-semibold underline underline-offset-4"
+          >
+            Izračunajte okvirnu cenu
           </Link>
         </div>
       </div>
-      <div className="border-t border-border/60">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">
-          © {new Date().getFullYear()} Maketarnica.rs · {CONTACT.legalName},{" "}
-          {CONTACT.street}, Beograd · MB {CONTACT.mb} · PIB {CONTACT.pib}
+      <div className="border-t border-mat-line/30">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-primary-foreground/70 sm:px-8">
+          © {new Date().getFullYear()} {CONTACT.legalName}, {CONTACT.street}, Beograd. MB{" "}
+          {CONTACT.mb}, PIB {CONTACT.pib}.
         </p>
       </div>
     </footer>

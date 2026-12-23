@@ -1,25 +1,25 @@
 /**
  * Maketarnica.rs — procena porudžbine (materijal + opcije).
- * Stope se ne prikazuju u UI; samo izlazni iznosi.
+ * Jedini izvor cena: iste stope čita i cenovnik na početnoj.
  */
 
 export type PickupLocationId = "medakovic_2" | "centar" | "vidikovac";
 
-/** FDM grupe materijala (interne stope po gramu). */
+/** FDM grupe materijala. */
 export type FdmMaterialCategory =
   | "pla_petg"
   | "tpu"
   | "abs_asa"
   | "rare_composite";
 
-const FDM_RSD_PER_GRAM: Record<FdmMaterialCategory, number> = {
+export const FDM_RSD_PER_GRAM: Record<FdmMaterialCategory, number> = {
   pla_petg: 15,
   tpu: 20,
   abs_asa: 25,
   rare_composite: 35,
 };
 
-const RESIN_RSD_PER_ML = 25;
+export const RESIN_RSD_PER_ML = 25;
 
 export const GROUP_DISCOUNT_THRESHOLD = 5;
 export const GROUP_DISCOUNT_RATE = 0.15;
