@@ -7,6 +7,7 @@ import { RESIN_RSD_PER_ML, previewResinMaterialRsd } from "@/lib/quote-engine";
 import {
   RESIN_SUPPORT_VOLUME_FACTOR,
   estimateResinMlWithSupports,
+  sizeWarning,
   type ResinMlEstimate,
 } from "@/lib/stl-slicer-estimate";
 import { useStl, type StlModel } from "@/lib/use-stl";
@@ -40,6 +41,7 @@ export function ResinSlicerCard({ quantity, onResinUpdate }: Props) {
       dropLabel="Ubacite STL za SLA"
       stl={stl}
       model={model}
+      warning={model && sizeWarning(model.estimate.sizeMm, "sla")}
       onClear={() => setModel(null)}
       priceRsd={previewResinMaterialRsd(ml, quantity)}
     >

@@ -20,6 +20,7 @@ import {
   SLICER_INFILL_RECTILINEAR,
   SLICER_WALL_THICKNESS_MM,
   estimatePlaSlicerGrams,
+  sizeWarning,
   type SlicerEstimate,
 } from "@/lib/stl-slicer-estimate";
 import { useStl, type StlModel } from "@/lib/use-stl";
@@ -65,6 +66,7 @@ export function FdmSlicerCard({ quantity, onFdmUpdate }: Props) {
       dropLabel="Ubacite STL za FDM"
       stl={stl}
       model={model}
+      warning={model && sizeWarning(model.estimate.sizeMm, "fdm")}
       onClear={() => setModel(null)}
       priceRsd={previewFdmMaterialRsd(grams, category, quantity)}
     >

@@ -17,7 +17,7 @@ import {
 } from "@/lib/quote-engine";
 import { RADOVI } from "@/lib/radovi";
 import { FDM_WALL_MIN_MM, SLA_MIN_MM, fmtMm } from "@/lib/razmera";
-import { MAX_PIECE } from "@/lib/stl-slicer-estimate";
+import { maxPiece } from "@/lib/stl-slicer-estimate";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -73,7 +73,7 @@ const extras = [
   { name: "Hitna izrada", body: "Može i isti dan. Cena je po dogovoru." },
   {
     name: "Veličina",
-    body: `Iz jednog dela štampamo do ${MAX_PIECE}, veće makete iz više delova. Najmanje porudžbine nema.`,
+    body: `Iz jednog dela štampamo do ${maxPiece("fdm")} na FDM-u i do ${maxPiece("sla")} od smole, a veće makete iz više delova. Najmanje porudžbine nema.`,
   },
 ];
 

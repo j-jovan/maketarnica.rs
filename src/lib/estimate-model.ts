@@ -31,6 +31,6 @@ export function estimateModel(geometry: BufferGeometry): ModelEstimate {
     fdmRsd: previewFdmMaterialRsd(pieceGrams(fdm.grams), "pla_petg", 1),
     slaRsd: previewResinMaterialRsd(pieceMl(sla.ml), 1),
     bulky: sla.geometryKind === "solid_bulk",
-    warning: sizeWarning(fdm.sizeMm),
+    warning: sizeWarning(fdm.sizeMm, "fdm") ?? sizeWarning(fdm.sizeMm, "sla"),
   };
 }

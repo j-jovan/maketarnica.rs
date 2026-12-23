@@ -5,7 +5,7 @@ import { Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatRsd } from "@/lib/quote-engine";
 import { fmtMm } from "@/lib/razmera";
-import { sizeWarning, type SolidVolumeResult } from "@/lib/stl-slicer-estimate";
+import type { SolidVolumeResult } from "@/lib/stl-slicer-estimate";
 import type { useStl } from "@/lib/use-stl";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +19,8 @@ type Props = {
     fileName: string;
     estimate: Pick<SolidVolumeResult, "sizeMm" | "approximate" | "note">;
   } | null;
+  /** Upozorenje na dimenzije, različito za FDM i SLA. */
+  warning: string | null;
   onClear: () => void;
   /** Cena materijala za ceo broj komada. */
   priceRsd: number;
@@ -32,11 +34,11 @@ export function SlicerCard({
   dropLabel,
   stl,
   model,
+  warning,
   onClear,
   priceRsd,
   children,
 }: Props) {
-  const warning = model ? sizeWarning(model.estimate.sizeMm) : null;
   return (
     <section>
       <h2 className="text-4xl">{title}</h2>

@@ -21,20 +21,25 @@ export type SolidVolumeResult = {
   sizeMm: [number, number, number];
 };
 
-/** Najveći komad koji štampamo iz jednog dela, od najmanje do najveće strane. */
-const MAX_PIECE_CM = [42, 42, 50];
-export const MAX_PIECE = `${MAX_PIECE_CM.join(" × ")} cm`;
+/** Najveći komad iz jednog dela u cm, od najmanje do najveće strane. SLA je Anycubic Photon Mono M7 Max. */
+const MAX_PIECE_CM = { fdm: [42, 42, 50], sla: [16.4, 29.8, 30] };
+type Process = keyof typeof MAX_PIECE_CM;
+
+export const maxPiece = (process: Process) =>
+  `${MAX_PIECE_CM[process].map((cm) => cm.toLocaleString("sr-RS")).join(" × ")} cm`;
 
 /** Upozorenje na pogrešne jedinice ili razmeru pri izvozu, i na model veći od jednog komada. */
-export function sizeWarning([x, y, z]: SolidVolumeResult["sizeMm"]): string | null {
-  const max = Math.max(x, y, z);
-  if (max > 1000)
+export function sizeWarning(
+  sizeMm: SolidVolumeResult["sizeMm"],
+  process: Process,
+): string | null {
+  const sides = [...sizeMm].sort((a, b) => a - b);
+  if (sides[2] > 1000)
     return "Model je duži od 1 m. Proverite da li ste ga pre izvoza umanjili na razmeru makete.";
-  if (max < 5)
+  if (sides[2] < 5)
     return "Model je manji od 5 mm. Možda je izvezen u metrima ili centimetrima umesto u milimetrima.";
-  const sides = [x, y, z].sort((a, b) => a - b);
-  if (sides.some((mm, i) => Math.round(mm) > MAX_PIECE_CM[i] * 10))
-    return `Model je veći od ${MAX_PIECE}, pa ga štampamo iz delova i spajamo.`;
+  if (sides.some((mm, i) => Math.round(mm) > MAX_PIECE_CM[process][i] * 10))
+    return `Model je veći od ${maxPiece(process)}, pa ga ${process === "fdm" ? "na FDM-u" : "od smole"} štampamo iz delova i spajamo.`;
   return null;
 }
 
